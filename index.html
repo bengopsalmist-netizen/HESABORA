@@ -1,4 +1,4 @@
-here<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -156,7 +156,8 @@ footer{text-align:center;color:#8792a3;padding:20px;font-size:11px}
 <div class="page-title"><h2>Record a Sale</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
 <div class="card">
 <form id="saleForm">
-<label>Product</label><select id="saleProductId" required><option value="">Select product</option></select>
+<label>Product Name</label><input id="saleProductName" type="text" placeholder="Type product name" required autocomplete="off">
+<div class="muted" style="margin:6px 0 12px">If this product exists in Stock Management, its stock will reduce automatically. If it is not in stock records, the sale will still be saved without changing inventory.</div>
 <label>Quantity</label><input id="saleQuantity" type="number" min="0.01" step="0.01" required>
 <label>Selling Price Per Unit (KSh)</label><input id="salePrice" type="number" min="0.01" step="0.01" required>
 <label>Customer Name (optional)</label><input id="saleCustomer">
@@ -273,7 +274,20 @@ footer{text-align:center;color:#8792a3;padding:20px;font-size:11px}
 <label>Price (KSh)</label><input id="marketPrice" type="number" min="0.01" step="0.01" required>
 <label>Quantity Available</label><input id="marketQuantity" type="number" min="1" required>
 <label>Contact Phone</label><input id="marketPhone" type="tel" required>
-<button class="primary">PUBLISH LISTING</button>
+<div class="stat"><strong>Market access</strong><p class="muted">Active HESABORA Business subscribers get unlimited Market listings. Market-only sellers can choose a package below.</p></div>
+<div id="marketAccessStatus" class="message"></div>
+<div id="marketPaymentFields">
+<label>Market Package</label><select id="marketPackage" required>
+<option value="MARKET_10_DAYS">10 Days — KSh 80</option>
+<option value="MARKET_20_DAYS">20 Days — KSh 160</option>
+<option value="MARKET_30_DAYS">30 Days — KSh 260</option>
+<option value="MARKET_YEARLY">1 Year — KSh 1,700</option>
+</select>
+<label>M-PESA Phone Number</label><input id="marketPaymentPhone" type="tel" placeholder="0712345678">
+<label>M-PESA Transaction Code</label><input id="marketReceipt" maxlength="30" placeholder="e.g. QAB12XYZ">
+<p class="muted">Pay to 0114772821. Submit your receipt for Super Admin verification. Your listing can be published after approval.</p>
+</div>
+<button class="primary">PUBLISH LISTING / SUBMIT PAYMENT</button>
 </form><div id="marketMessage" class="message"></div></div>
 </div>
 
@@ -307,6 +321,7 @@ footer{text-align:center;color:#8792a3;padding:20px;font-size:11px}
 <div id="superAdminTools" class="hidden">
 <div class="card"><h3>Registered Businesses</h3><input id="businessSearch" class="search-box" type="search" placeholder="Search business, owner or phone number..."><button class="secondary" id="refreshBusinessesButton" style="width:100%">REFRESH BUSINESS LIST</button><div id="businessList"></div><div id="businessListMessage" class="message"></div></div>
 <div class="card"><h3>Pending Subscription Payments</h3><button class="secondary" id="refreshPaymentsButton" style="width:100%">REFRESH PENDING PAYMENTS</button><div id="pendingPaymentsList"></div><div id="pendingPaymentsMessage" class="message"></div></div>
+<div class="card"><h3>Pending HESABORA MARKET Payments</h3><button class="secondary" id="refreshMarketPaymentsButton" style="width:100%">REFRESH MARKET PAYMENTS</button><div id="pendingMarketPaymentsList"></div><div id="pendingMarketPaymentsMessage" class="message"></div></div>
 <div class="card"><h3>Add Existing HESABORA Admin</h3><p class="muted">The person must already have a HESABORA account. Enter their Supabase User ID.</p>
 <form id="addAdminForm"><label>User ID (UUID)</label><input id="newAdminUserId" required><label>Full Name</label><input id="newAdminName" required><label>Role</label><select id="newAdminRole"><option value="finance_admin">Finance Admin</option><option value="support_admin">Customer Support Admin</option><option value="verification_admin">Business Verification Admin</option><option value="market_admin">Market Admin</option><option value="marketing_admin">Marketing Admin</option></select><button class="primary">ADD ADMIN</button></form><div id="addAdminMessage" class="message"></div></div>
 <div class="card"><h3>Registered Admins</h3><button class="secondary" id="refreshAdminsButton" style="width:100%">REFRESH ADMIN LIST</button><div id="adminList"></div><div id="adminListMessage" class="message"></div></div>
@@ -354,6 +369,7 @@ function openPage(id){
  if(id==="customersPage")loadCustomers();
  if(id==="suppliersPage")loadSuppliers();
  if(id==="buyPage")loadMarket();
+  if(id==="sellPage")refreshMarketAccess();
  if(id==="dashboardPage")loadDashboardSummary();
 }
 function normalizePhone(v){
@@ -395,7 +411,7 @@ async function loadProducts(){
  const {data,error}=await db.from("hesabora_products").select("id,product_name,category,quantity,buying_price,selling_price,low_stock_level").eq("business_id",currentBusiness.id).order("product_name");
  if(error){showMsg("productMessage",error.message,"error");return;}
  const products=data||[];
- ["saleProductId","purchaseProduct"].forEach(id=>{
+ ["purchaseProduct"].forEach(id=>{
   const el=document.getElementById(id);if(!el)return;
   const old=el.value;el.innerHTML='<option value="">Select product</option>';
   products.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.product_name+" (Stock: "+p.quantity+")";el.appendChild(o);});
@@ -504,14 +520,32 @@ document.getElementById("saleForm").onsubmit=async e=>{
  e.preventDefault();const b=e.submitter;b.disabled=true;
  try{
   await requireBusiness();
-  const productId=saleProductId.value,qty=Number(saleQuantity.value),price=Number(salePrice.value);
-  if(!productId||qty<=0||price<=0)throw Error("Select a product and enter valid quantity and price.");
-  const {data,error}=await db.rpc("hesabora_record_sale",{
-   p_business_id:currentBusiness.id,p_product_id:productId,p_quantity:qty,p_selling_price:price,
-   p_customer_name:saleCustomer.value.trim()||null,p_payment_method:saleMethod.value,p_notes:saleNotes.value.trim()||null
-  });
-  if(error)throw error;
-  e.target.reset();showMsg("saleMessage","Sale saved successfully. Transaction: "+data);
+  const productName=saleProductName.value.trim(),qty=Number(saleQuantity.value),price=Number(salePrice.value);
+  if(!productName||qty<=0||price<=0)throw Error("Enter a product name, valid quantity and selling price.");
+  const {data:products,error:productsError}=await db.from("hesabora_products")
+   .select("id,product_name,quantity").eq("business_id",currentBusiness.id);
+  if(productsError)throw productsError;
+  const normalizeName=v=>String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase();
+  const matched=(products||[]).find(p=>normalizeName(p.product_name)===normalizeName(productName));
+  let resultMessage="";
+  if(matched){
+   if(Number(matched.quantity)<qty)throw Error("Insufficient stock for "+matched.product_name+". Available: "+matched.quantity+"; requested: "+qty+".");
+   const {data,error}=await db.rpc("hesabora_record_sale",{
+    p_business_id:currentBusiness.id,p_product_id:matched.id,p_quantity:qty,p_selling_price:price,
+    p_customer_name:saleCustomer.value.trim()||null,p_payment_method:saleMethod.value,p_notes:saleNotes.value.trim()||null
+   });
+   if(error)throw error;
+   resultMessage="Sale saved and stock updated automatically. Transaction: "+data;
+  }else{
+   const total=Number((qty*price).toFixed(2));
+   const saved=await insertTransaction({
+    transaction_type:"sale",product_name:productName,description:productName+" × "+qty,
+    customer_name:saleCustomer.value.trim()||null,amount:total,quantity:qty,
+    payment_method:saleMethod.value,transaction_date:today(),notes:saleNotes.value.trim()||null
+   });
+   resultMessage="Sale saved. This product is not in Stock Management, so inventory was not changed. Transaction: "+saved.id;
+  }
+  e.target.reset();showMsg("saleMessage",resultMessage);
   await loadProducts();await loadSalesSummary();await loadDashboardSummary();
  }catch(err){showMsg("saleMessage",err.message,"error");}
  finally{b.disabled=false;}
@@ -689,16 +723,64 @@ async function loadSuppliers(){
  (data||[]).forEach(x=>{const d=document.createElement("div");d.className="item";d.innerHTML="<strong>"+esc(x.supplier_name)+"</strong><div class='muted'>"+esc(x.phone||"No phone")+" • "+esc(x.location||"No location")+"</div>";supplierList.appendChild(d);});
 }
 
-/* MARKET */
+/* MARKET ACCESS AND LISTINGS */
+const MARKET_PACKAGES={
+ MARKET_10_DAYS:{days:10,amount:80},MARKET_20_DAYS:{days:20,amount:160},
+ MARKET_30_DAYS:{days:30,amount:260},MARKET_YEARLY:{days:365,amount:1700}
+};
+async function hasMarketAccess(){
+ const {data,error}=await db.rpc("hesabora_can_sell_on_market",{check_business_id:currentBusiness.id});
+ if(error)throw error;
+ return data===true||data?.allowed===true||data?.can_sell===true;
+}
+async function refreshMarketAccess(){
+ if(!currentBusiness)return false;
+ const fields=document.getElementById("marketPaymentFields");
+ try{
+  const allowed=await hasMarketAccess();
+  fields.classList.toggle("hidden",allowed);
+  showMsg("marketAccessStatus",allowed?"Your account has active unlimited Market selling access.":"Choose a Market package and submit your M-PESA receipt. Listings publish after approval.",allowed?"success":"error");
+  return allowed;
+ }catch(err){fields.classList.remove("hidden");showMsg("marketAccessStatus","Could not verify Market access: "+err.message,"error");return false;}
+}
 document.getElementById("marketForm").onsubmit=async e=>{
  e.preventDefault();const b=e.submitter;b.disabled=true;
  try{
-  const {error}=await db.from("hesabora_market_listings").insert({
+  await requireBusiness();
+  const product={
    business_id:currentBusiness.id,product_name:marketProduct.value.trim(),description:marketDescription.value.trim()||null,
-   price:Number(marketPrice.value),quantity:Number(marketQuantity.value),contact_phone:normalizePhone(marketPhone.value),status:"active"
-  });
-  if(error)throw error;e.target.reset();showMsg("marketMessage","Your product listing has been published.");await loadMarket();
- }catch(err){showMsg("marketMessage",err.message,"error");}finally{b.disabled=false;}
+   price:Number(marketPrice.value),quantity:Number(marketQuantity.value),contact_phone:normalizePhone(marketPhone.value)
+  };
+  if(!product.product_name)throw Error("Enter the product name.");
+  if(!(product.price>0))throw Error("Enter a valid product price.");
+  if(!(product.quantity>0))throw Error("Enter a valid quantity.");
+  const allowed=await hasMarketAccess();
+  if(!allowed){
+   const code=marketPackage.value,pack=MARKET_PACKAGES[code];
+   if(!pack)throw Error("Choose a valid Market package.");
+   const phone=normalizePhone(marketPaymentPhone.value),receipt=marketReceipt.value.trim().toUpperCase();
+   if(!phone)throw Error("Enter the M-PESA phone number used to pay.");
+   if(receipt.length<6)throw Error("Enter a valid M-PESA transaction code.");
+   const {data:listing,error:listingError}=await db.from("hesabora_market_listings")
+    .insert({...product,status:"inactive"}).select("id").single();
+   if(listingError)throw listingError;
+   const {data:payment,error:paymentError}=await db.rpc("hesabora_submit_market_payment",{
+    p_business_id:currentBusiness.id,p_package_code:code,p_phone_number:phone,
+    p_mpesa_receipt_number:receipt,p_listing_id:listing.id
+   });
+   if(paymentError){
+    showMsg("marketMessage","Your listing has been saved privately, but payment submission failed: "+paymentError.message+" You can retry without making the listing public.","error");
+    return;
+   }
+   e.target.reset();
+   showMsg("marketMessage","Your listing is saved privately. M-PESA payment of KSh "+money(pack.amount)+" is pending verification. It will appear in the Market after Super Admin approval.");
+   return;
+  }
+  const {error}=await db.from("hesabora_market_listings").insert({...product,status:"active"});
+  if(error)throw error;
+  e.target.reset();showMsg("marketMessage","Your product listing has been published.");await loadMarket();
+ }catch(err){showMsg("marketMessage",err.message,"error");}
+ finally{b.disabled=false;}
 };
 async function loadMarket(){
  const box=marketList;box.innerHTML="<p class='muted'>Loading listings...</p>";
@@ -725,7 +807,7 @@ document.getElementById("openAdminButton").onclick=async()=>{
  superAdminTools.classList.toggle("hidden",!isSuper);regularAdminInfo.classList.toggle("hidden",isSuper);
  myResponsibilities.textContent=JSON.stringify(currentAdmin.permissions||currentAdmin.responsibilities||{});
  openPage("adminPortalPage");await loadAdminActivity();
- if(isSuper){await loadRegisteredBusinesses();await loadAdminList();await loadPendingSubscriptionPayments();}
+ if(isSuper){await loadRegisteredBusinesses();await loadAdminList();await loadPendingSubscriptionPayments();await loadPendingMarketPayments();}
 };
 async function loadRegisteredBusinesses(){
  businessList.innerHTML="<p class='muted'>Loading registered businesses...</p>";
@@ -779,6 +861,46 @@ async function reviewSubscriptionPayment(id,decision,button){
  showMsg("pendingPaymentsMessage","Payment "+decision+"d successfully.");await loadPendingSubscriptionPayments();await loadAdminActivity();
 }
 refreshPaymentsButton.onclick=loadPendingSubscriptionPayments;
+
+async function loadPendingMarketPayments(){
+ const box=document.getElementById("pendingMarketPaymentsList");
+ box.innerHTML="<p class='muted'>Loading Market payments...</p>";
+ const {data,error}=await db.from("hesabora_market_payments")
+  .select("id,business_id,package_code,duration_days,amount,phone_number,mpesa_receipt_number,status,created_at")
+  .eq("status","pending").order("created_at",{ascending:true});
+ if(error){box.textContent=error.message;return;}
+ const rows=data||[];
+ if(!rows.length){box.innerHTML="<p class='muted'>No pending Market payments.</p>";return;}
+ const ids=[...new Set(rows.map(x=>x.business_id).filter(Boolean))];
+ let names={};
+ if(ids.length){
+  const result=await db.from("businesses").select("id,business_name").in("id",ids);
+  if(!result.error)(result.data||[]).forEach(x=>names[x.id]=x.business_name);
+ }
+ box.innerHTML="";
+ rows.forEach(p=>{
+  const d=document.createElement("div");d.className="business-card";
+  const pkg=String(p.package_code||"").replaceAll("_"," ");
+  d.innerHTML="<strong>"+esc(names[p.business_id]||"Business seller")+"</strong><div class='business-details'>Package: "+esc(pkg)+"<br>Duration: "+esc(p.duration_days||"—")+" days<br>Amount: "+money(p.amount)+"<br>M-PESA phone: "+esc(p.phone_number||"—")+"<br>Receipt: <strong>"+esc(p.mpesa_receipt_number||"—")+"</strong><br>Submitted: "+(p.created_at?new Date(p.created_at).toLocaleString():"—")+"</div>";
+  const row=document.createElement("div");row.className="row";
+  ["approve","reject"].forEach(decision=>{
+   const btn=document.createElement("button");btn.className=decision==="approve"?"primary":"danger";btn.textContent=decision.toUpperCase();
+   btn.onclick=()=>reviewMarketPayment(p.id,decision,btn);row.appendChild(btn);
+  });
+  d.appendChild(row);box.appendChild(d);
+ });
+}
+async function reviewMarketPayment(id,decision,button){
+ if(!confirm(decision==="approve"?"Approve this Market payment and activate unlimited listings?":"Reject this Market payment?"))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc("hesabora_review_market_payment",{p_payment_id:id,p_decision:decision});
+ if(error||data?.success===false){
+  showMsg("pendingMarketPaymentsMessage",error?.message||data?.message||"Market payment review failed.","error");button.disabled=false;return;
+ }
+ showMsg("pendingMarketPaymentsMessage","Market payment "+decision+"d successfully.");
+ await loadPendingMarketPayments();await loadAdminActivity();
+}
+document.getElementById("refreshMarketPaymentsButton").onclick=loadPendingMarketPayments;
 
 async function loadAdminList(){
  adminList.innerHTML="<p class='muted'>Loading admins...</p>";
