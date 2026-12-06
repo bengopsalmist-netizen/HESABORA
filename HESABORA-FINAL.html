@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b80">
+<title>HESABORA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+html{width:100%;min-height:100%;overflow-x:hidden}
+body{margin:0;width:100%;min-height:100vh;background:#f3f6fb;color:#18243b;font-family:Arial,sans-serif;padding-bottom:85px;overflow-x:hidden}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.hidden{display:none!important}
+.screen{display:none!important;min-height:100vh;width:100%}
+.screen.active{display:block!important}
+header{background:linear-gradient(135deg,#102d68,#1976b9);color:white;padding:23px 17px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px}
+.tagline{font-size:12px;margin-top:5px}
+.headername{font-size:17px;font-weight:bold;margin-top:24px}
+.headerphone{font-size:12px;margin-top:5px;opacity:.85}
+main{width:100%;max-width:1200px;margin:0 auto;padding:17px}
+#appScreen main{max-width:1200px}
+.appPage{width:100%;max-width:100%}
+.card{background:white;border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 3px 15px #142d5010;width:100%}
+h2{font-size:21px;margin:0 0 8px}
+h3{margin:0 0 8px;font-size:17px}
+.muted{color:#718096;font-size:13px}
+label{display:block;font-size:13px;font-weight:bold;margin:15px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d7dfeb;border-radius:10px;background:white}
+textarea{min-height:80px;resize:vertical}
+.primary{background:#1769aa;color:white;border:0;padding:14px;border-radius:10px;font-weight:bold;width:100%;margin-top:16px}
+.secondary{background:#eaf1fb;color:#174b87;border:0;padding:12px;border-radius:10px;font-weight:bold}
+.danger{background:#ffe8e8;color:#a22;border:0;padding:12px;border-radius:10px;font-weight:bold}
+.message{padding:12px;border-radius:9px;margin-top:13px;font-size:13px;display:none}
+.error{background:#ffe5e5;color:#a00000}
+.success{background:#e1f7e9;color:#176337}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px;width:100%}
+.tile{border-radius:16px;padding:19px 15px;color:white;min-height:125px;border:0;text-align:left;width:100%;min-width:0}
+.tile .icon{font-size:27px}
+.tile strong{display:block;font-size:15px;margin-top:12px}
+.tile small{display:block;margin-top:5px;opacity:.9}
+.blue{background:linear-gradient(135deg,#1685df,#1761b6)}
+.green{background:linear-gradient(135deg,#24b878,#078653)}
+.orange{background:linear-gradient(135deg,#ffad42,#e87916)}
+.red{background:linear-gradient(135deg,#fa6b6b,#d83c48)}
+.purple{background:linear-gradient(135deg,#a276ed,#7043bc)}
+.teal{background:linear-gradient(135deg,#27b9b4,#087f87)}
+.market{background:linear-gradient(120deg,#143d83,#168cba);color:white;padding:22px;border-radius:17px;margin:17px 0;width:100%}
+.market h2{font-size:20px}
+.market button{width:48%;padding:13px;border:0;border-radius:10px;font-weight:bold;margin-top:13px}
+.market .sell{background:#ffca55;color:#26344b}
+.market .buy{background:white;color:#174b87}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #00000012;z-index:20}
+.nav button{background:none;border:0;color:#52627a;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav .mic{background:#1769aa;color:white;width:53px;height:53px;border-radius:50%;font-size:23px;margin-top:-23px}
+.nav span{font-size:20px}
+.page-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1;min-width:0}
+.item{padding:13px 0;border-bottom:1px solid #edf0f5;overflow-wrap:anywhere}
+.admin-badge,.status-pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;background:#eaf1fb;color:#174b87}
+.status-active{background:#e1f7e9;color:#176337}
+.status-pending{background:#fff3d6;color:#8a5a00}
+.status-expired,.status-rejected{background:#ffe5e5;color:#a00000}
+#notificationButton{position:relative;min-width:44px}#notificationButton .unread-dot{display:inline-flex;align-items:center;justify-content:center;background:#d93025;color:#fff;border-radius:20px;min-width:18px;height:18px;font-size:10px;margin-left:4px;padding:0 4px}
+.business-card{border:1px solid #edf0f5;border-radius:12px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.business-name{font-weight:bold;font-size:16px;margin-bottom:7px}
+.business-details{font-size:13px;line-height:1.9;color:#627087}
+.business-actions{display:flex;gap:8px;margin-top:12px}
+.business-actions button{flex:1}
+.search-box{margin:13px 0}
+.stat{background:#f3f7fc;padding:13px;border-radius:11px;margin:8px 0}
+.stat strong{display:block;font-size:20px;margin-top:5px}
+footer{text-align:center;color:#8792a3;padding:20px;font-size:11px}
+@media(min-width:700px){header{padding:25px max(25px,calc((100% - 1160px)/2))}main{padding:24px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tile{min-height:145px;padding:22px}.card{padding:24px}}
+@media(min-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#appScreen main{padding:28px}.tile strong{font-size:17px}}
+@media(max-width:450px){main{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:15px 12px;min-height:115px}.card{padding:17px}.brand{font-size:23px}.row{gap:7px}.row button{font-size:12px;padding:11px 7px}.business-actions button{font-size:12px;padding:11px 6px}}
+@media(max-width:350px){.brand{font-size:21px}.grid{gap:8px}.tile{padding:13px}}
+</style>
+</head>
+<body>
+
+<section id="authScreen" class="screen">
+<header><div class="brand">HESABORA</div><div class="tagline">Your Business, Under Control.</div><p>Manage Your Business. Grow With Confidence.</p></header>
+<main>
+<div class="card" id="registerBox">
+<h2>Create Your Account</h2><p class="muted">Join HESABORA today.</p>
+<form id="registerForm">
+<label>Full Name</label><input id="fullName" required>
+<label>Phone Number</label><input id="registerPhone" required type="tel" placeholder="0712345678">
+<label>Password</label><input id="registerPassword" required type="password" minlength="8">
+<label>Confirm Password</label><input id="confirmPassword" required type="password" minlength="8">
+<button class="primary" id="registerButton">CREATE ACCOUNT</button>
+</form>
+<div id="registerMessage" class="message"></div>
+<p class="muted" style="text-align:center">Already registered? <a href="#" id="showLogin">Login</a></p>
+</div>
+<div class="card hidden" id="loginBox">
+<h2>Welcome Back!</h2><p class="muted">Login to your HESABORA account.</p>
+<form id="loginForm">
+<label>Phone Number</label><input id="loginPhone" required type="tel">
+<label>Password</label><input id="loginPassword" required type="password">
+<button class="primary" id="loginButton">LOGIN</button>
+</form>
+<div id="loginMessage" class="message"></div>
+<p class="muted" style="text-align:center">New to HESABORA? <a href="#" id="showRegister">Create account</a></p>
+</div>
+</main>
+</section>
+
+<section id="setupScreen" class="screen">
+<header><div class="brand">HESABORA</div><div class="tagline">Your Business, Under Control.</div></header>
+<main><div class="card">
+<h2>Register Your Business</h2><p class="muted">Let's set up your business account.</p>
+<form id="businessForm">
+<label>Business Name</label><input id="businessName" required>
+<label>Business Phone Number</label><input id="businessPhone" required type="tel">
+<label>Preferred Language</label><select id="businessLanguage"><option>English</option><option>Kiswahili</option></select>
+<button class="primary" id="businessButton">CREATE BUSINESS</button>
+</form><div id="businessMessage" class="message"></div>
+</div></main>
+</section>
+
+<section id="appScreen" class="screen">
+<header>
+<div class="top"><div><div class="brand">HESABORA</div><div class="tagline">Your Business, Under Control.</div></div><button class="secondary" id="notificationButton">🔔</button></div>
+<div class="headername" id="businessHeading">Welcome Back! 👋</div><div class="headerphone" id="ownerHeading"></div>
+</header>
+<main>
+
+<div id="dashboardPage" class="appPage">
+<div class="page-title"><h2>Financial Overview</h2></div>
+<div class="row">
+<button class="secondary filter" data-period="today">Today</button><button class="secondary filter" data-period="yesterday">Yesterday</button><button class="secondary filter" data-period="week">Weekly</button><button class="secondary filter" data-period="month">Monthly</button>
+</div>
+<div class="grid">
+<button class="tile blue" onclick="openPage('recordPage')"><div class="icon">🧾</div><strong>Record</strong><small>Record a sale</small></button>
+<button class="tile green" onclick="openPage('salesPage')"><div class="icon">📈</div><strong>Today's Sales</strong><small>Cash and M-Pesa</small></button>
+<button class="tile orange" onclick="openPage('debtsPage')"><div class="icon">👥</div><strong>Debts</strong><small>Customer receivables</small></button>
+<button class="tile red" onclick="openPage('stockPage')"><div class="icon">📦</div><strong>Stock</strong><small>Products and inventory</small></button>
+<button class="tile purple" onclick="openPage('expensesPage')"><div class="icon">💸</div><strong>Expenses</strong><small>Business spending</small></button>
+<button class="tile teal" onclick="openPage('profitPage')"><div class="icon">💰</div><strong>Profit</strong><small>Business performance</small></button>
+</div>
+<div class="market"><h2>🛍️ HESABORA MARKET</h2><p>Discover products or sell your products to customers.</p><button class="sell" onclick="openPage('marketPage')">SELL</button><button class="buy" onclick="openPage('marketPage')">BUY</button></div>
+<div class="card"><h3>Business Tools</h3>
+<div class="row"><button class="secondary" onclick="openPage('customersPage')">👥 Customers</button><button class="secondary" onclick="openPage('suppliersPage')">🏪 Suppliers</button></div>
+<div class="row"><button class="secondary" onclick="openPage('reportsPage')">📊 Reports</button><button class="secondary" onclick="openPage('settingsPage')">⚙️ Settings</button></div>
+<div class="row"><button class="secondary" onclick="openPage('recycleBinPage')">🗑️ Recycle Bin</button></div>
+</div>
+<div class="card"><h3>Quick Summary</h3><div id="dashboardSummary" class="muted">Loading financial summary...</div></div>
+</div>
+
+<div id="notificationsPage" class="appPage hidden">
+<div class="page-title"><h2>Notifications</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><p class="muted">Business and payment updates for your account.</p><button class="secondary" style="width:100%" onclick="loadNotifications()">REFRESH NOTIFICATIONS</button><div id="notificationList"></div></div>
+</div>
+<div id="recycleBinPage" class="appPage hidden">
+<div class="page-title"><h2>Recycle Bin</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><p class="muted">Deleted transactions are kept here until restored or permanently deleted by the Owner Super Admin.</p><button class="secondary" style="width:100%" onclick="loadRecycleBin()">REFRESH RECYCLE BIN</button><div id="recycleBinList"></div></div>
+</div>
+<div id="recordPage" class="appPage hidden">
+<div class="page-title"><h2>Record a Sale</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card">
+<form id="saleForm">
+<label>Product Name</label><input id="saleProductName" type="text" placeholder="Type product name" required autocomplete="off">
+<div class="muted" style="margin:6px 0 12px">If this product exists in Stock Management, its stock will reduce automatically. If it is not in stock records, the sale will still be saved without changing inventory.</div>
+<label>Quantity</label><input id="saleQuantity" type="number" min="0.01" step="0.01" required>
+<label>Selling Price Per Unit (KSh)</label><input id="salePrice" type="number" min="0.01" step="0.01" required>
+<label>Customer Name (optional)</label><input id="saleCustomer">
+<label>Mode of Payment</label><select id="saleMethod"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option></select>
+<label>Notes (optional)</label><textarea id="saleNotes"></textarea>
+<button class="primary">SAVE SALE</button>
+</form><div id="saleMessage" class="message"></div>
+</div></div>
+
+<div id="salesPage" class="appPage hidden">
+<div class="page-title"><h2>Sales Summary</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><label>Sales period</label><select id="salesPeriod"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="all">All time</option></select>
+<div class="stat">Cash Sales<strong id="cashSales">KSh 0</strong></div><div class="stat">M-Pesa Sales<strong id="mpesaSales">KSh 0</strong></div><div class="stat">Total Sales<strong id="totalSales">KSh 0</strong></div>
+<button class="secondary" style="width:100%" onclick="loadSalesSummary()">REFRESH SALES</button><div id="salesList"></div></div>
+</div>
+
+<div id="debtsPage" class="appPage hidden">
+<div class="page-title"><h2>Customer Debts</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card">
+<h3>Record Debt</h3>
+<form id="debtForm">
+<label>Customer Name</label><input id="debtCustomer" required>
+<label>Product Taken</label><input id="debtProduct" required>
+<label>Amount Owed (KSh)</label><input id="debtAmount" type="number" min="0.01" step="0.01" required>
+<label>Notes</label><textarea id="debtNotes"></textarea>
+<button class="primary">SAVE DEBT</button>
+</form><div id="debtMessage" class="message"></div>
+<hr style="border:0;border-top:1px solid #edf0f5;margin:20px 0">
+<h3>Outstanding Debts</h3><button class="secondary" style="width:100%" onclick="loadDebts()">REFRESH DEBTS</button><div id="debtList"></div>
+</div></div>
+
+<div id="stockPage" class="appPage hidden">
+<div class="page-title"><h2>Stock Management</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card">
+<h3>Add Product</h3>
+<form id="productForm">
+<label>Product Name</label><input id="productName" required>
+<label>Category</label><input id="productCategory">
+<label>Opening Quantity</label><input id="productQuantity" type="number" min="0" step="0.01" required>
+<label>Buying Price Per Unit</label><input id="productBuying" type="number" min="0" step="0.01" required>
+<label>Selling Price Per Unit</label><input id="productSelling" type="number" min="0" step="0.01" required>
+<label>Low Stock Alert Level</label><input id="productLow" type="number" min="0" step="0.01" value="5">
+<button class="primary">ADD PRODUCT</button>
+</form><div id="productMessage" class="message"></div>
+</div>
+<div class="card"><h3>Purchase Stock</h3>
+<form id="purchaseForm">
+<label>Product</label><select id="purchaseProduct" required></select>
+<label>Quantity Purchased</label><input id="purchaseQuantity" type="number" min="0.01" step="0.01" required>
+<label>Total Purchase Cost (KSh)</label><input id="purchaseCost" type="number" min="0.01" step="0.01" required>
+<label>Supplier Name</label><input id="purchaseSupplier">
+<label>Payment Method</label><select id="purchaseMethod"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option></select>
+<label>Notes</label><textarea id="purchaseNotes"></textarea>
+<button class="primary">SAVE STOCK PURCHASE</button>
+</form><div id="purchaseMessage" class="message"></div>
+</div>
+<div class="card"><h3>Current Inventory</h3><button class="secondary" style="width:100%" onclick="loadProducts()">REFRESH INVENTORY</button><div id="productList"></div></div>
+</div>
+
+<div id="expensesPage" class="appPage hidden">
+<div class="page-title"><h2>Expenses</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><form id="expenseForm">
+<label>Expense Type / Description</label><input id="expenseType" required>
+<label>Amount (KSh)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+<label>Payment Method</label><select id="expenseMethod"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank</option><option value="other">Other</option></select>
+<label>Notes</label><textarea id="expenseNotes"></textarea>
+<button class="primary">SAVE EXPENSE</button>
+</form><div id="expenseMessage" class="message"></div>
+<h3 style="margin-top:22px">Recent Expenses</h3><div id="expenseList"></div></div>
+</div>
+
+<div id="profitPage" class="appPage hidden">
+<div class="page-title"><h2>Profit Overview</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card">
+<label>Report period</label><select id="profitPeriod"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="year">This year</option></select>
+<button class="primary" onclick="loadProfitReport()">GENERATE PROFIT REPORT</button>
+<div id="profitReport"><p class="muted">Select a period and generate your report.</p></div>
+<hr style="border:0;border-top:1px solid #edf0f5;margin:20px 0">
+<h3>Profit Per Recorded Product</h3>
+<p class="muted">Calculated from each sale using (selling price − buying price) × quantity.</p>
+<div id="productProfitList"><p class="muted">Select a period and generate the report.</p></div>
+</div></div>
+
+<div id="customersPage" class="appPage hidden">
+<div class="page-title"><h2>Customers</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><form id="customerForm">
+<label>Customer Full Name</label><input id="customerName" required>
+<label>Phone Number</label><input id="customerPhone" type="tel">
+<label>Location</label><input id="customerLocation">
+<label>Notes</label><textarea id="customerNotes"></textarea>
+<button class="primary">SAVE CUSTOMER</button>
+</form><div id="customerMessage" class="message"></div><h3 style="margin-top:20px">Customer Records</h3><div id="customerList"></div></div>
+</div>
+
+<div id="suppliersPage" class="appPage hidden">
+<div class="page-title"><h2>Suppliers</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><form id="supplierForm">
+<label>Supplier Name</label><input id="supplierName" required>
+<label>Phone Number</label><input id="supplierPhone" type="tel">
+<label>Location</label><input id="supplierLocation">
+<label>Notes</label><textarea id="supplierNotes"></textarea>
+<button class="primary">SAVE SUPPLIER</button>
+</form><div id="supplierMessage" class="message"></div><h3 style="margin-top:20px">Supplier Records</h3><div id="supplierList"></div></div>
+</div>
+
+<div id="marketPage" class="appPage hidden">
+<div class="page-title"><h2>HESABORA MARKET</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><h2>Welcome to HESABORA MARKET</h2><p class="muted">Buy and sell products.</p>
+<button class="primary" onclick="openPage('sellPage')">🛒 SELL PRODUCTS</button>
+<button class="primary" onclick="openPage('buyPage')">🔎 BUY PRODUCTS</button>
+</div></div>
+
+<div id="sellPage" class="appPage hidden">
+<div class="page-title"><h2>Sell Products</h2><button class="secondary" onclick="openPage('marketPage')">← Back</button></div>
+<div class="card"><form id="marketForm">
+<label>Product Name</label><input id="marketProduct" required>
+<label>Description</label><textarea id="marketDescription"></textarea>
+<label>Price (KSh)</label><input id="marketPrice" type="number" min="0.01" step="0.01" required>
+<label>Quantity Available</label><input id="marketQuantity" type="number" min="1" required>
+<label>Contact Phone</label><input id="marketPhone" type="tel" required>
+<div class="stat"><strong>Market access</strong><p class="muted">Active HESABORA Business subscribers get unlimited Market listings. Market-only sellers can choose a package below.</p></div>
+<div id="marketAccessStatus" class="message"></div>
+<div id="marketPaymentFields">
+<label>Market Package</label><select id="marketPackage" required>
+<option value="MARKET_10_DAYS">10 Days — KSh 80</option>
+<option value="MARKET_20_DAYS">20 Days — KSh 160</option>
+<option value="MARKET_30_DAYS">30 Days — KSh 260</option>
+<option value="MARKET_YEARLY">1 Year — KSh 1,700</option>
+</select>
+<label>M-PESA Phone Number</label><input id="marketPaymentPhone" type="tel" placeholder="0712345678">
+<label>M-PESA Transaction Code</label><input id="marketReceipt" maxlength="30" placeholder="e.g. QAB12XYZ">
+<p class="muted">Pay to 0114772821. Submit your receipt for Super Admin verification. Your listing can be published after approval.</p>
+</div>
+<button class="primary">PUBLISH LISTING / SUBMIT PAYMENT</button>
+</form><div id="marketMessage" class="message"></div></div>
+</div>
+
+<div id="buyPage" class="appPage hidden">
+<div class="page-title"><h2>Browse Market</h2><button class="secondary" onclick="openPage('marketPage')">← Back</button></div>
+<div class="card"><input id="marketSearch" type="search" placeholder="Search products..."><button class="secondary" style="width:100%;margin-top:10px" onclick="loadMarket()">SEARCH / REFRESH</button><div id="marketList"></div></div>
+</div>
+
+<div id="reportsPage" class="appPage hidden">
+<div class="page-title"><h2>Reports</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><h3>Financial Report</h3><label>Period</label><select id="reportPeriod"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="year">This year</option></select><button class="primary" onclick="loadGeneralReport()">GENERATE REPORT</button><div id="generalReport"></div></div>
+</div>
+
+<div id="settingsPage" class="appPage hidden">
+<div class="page-title"><h2>Settings</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card"><h3>Business Settings</h3><p id="settingsBusiness"></p><p id="settingsPhone"></p></div>
+<div class="card"><h3>HESABORA Subscription</h3><p class="muted">Access HESABORA for KSh 300 every 30 days.</p>
+<div class="item">Plan: <strong>HESABORA Business</strong></div><div class="item">Price: <strong>KSh 300 / 30 days</strong></div><div class="item">M-PESA Number: <strong>0114772821</strong></div>
+<div class="item">Subscription status: <strong id="subscriptionStatus">Checking...</strong></div><div class="item">Expiry date: <strong id="subscriptionExpiry">—</strong></div>
+<button class="secondary" id="refreshSubscriptionButton" style="width:100%;margin-top:12px">REFRESH SUBSCRIPTION</button><div id="subscriptionRefreshMessage" class="message"></div>
+<hr style="border:0;border-top:1px solid #edf0f5;margin:20px 0">
+<h3>Submit M-PESA Payment</h3><p class="muted">Pay KSh 300 to 0114772821, then submit your transaction code.</p>
+<form id="subscriptionPaymentForm"><label>M-PESA Transaction Code</label><input id="subscriptionMpesaCode" required maxlength="30"><label>Phone Number Used to Pay</label><input id="subscriptionPhone" required type="tel"><button class="primary" id="subscriptionSubmitButton">SUBMIT PAYMENT FOR VERIFICATION</button></form><div id="subscriptionPaymentMessage" class="message"></div>
+</div>
+<div class="card"><div id="adminAccessArea" class="hidden"><h3>System Administration</h3><p class="muted">Separate portal for authorised administrators.</p><button class="primary" id="openAdminButton">🔐 OPEN ADMIN PORTAL</button></div><button class="danger" id="logoutButton" style="width:100%;margin-top:20px">LOG OUT</button></div>
+</div>
+
+<div id="adminPortalPage" class="appPage hidden">
+<div class="page-title"><h2>Admin Portal</h2><button class="secondary" onclick="openPage('settingsPage')">← Back</button></div>
+<div class="card"><h3>HESABORA Administration</h3><p class="muted">Separate system administration portal.</p><p id="adminIdentity"></p><span class="admin-badge" id="adminRoleBadge">ADMIN</span></div>
+<div id="superAdminTools" class="hidden">
+<div class="card"><h3>Registered Businesses</h3><input id="businessSearch" class="search-box" type="search" placeholder="Search business, owner or phone number..."><button class="secondary" id="refreshBusinessesButton" style="width:100%">REFRESH BUSINESS LIST</button><div id="businessList"></div><div id="businessListMessage" class="message"></div></div>
+<div class="card"><h3>Pending Subscription Payments</h3><button class="secondary" id="refreshPaymentsButton" style="width:100%">REFRESH PENDING PAYMENTS</button><div id="pendingPaymentsList"></div><div id="pendingPaymentsMessage" class="message"></div></div>
+<div class="card"><h3>Pending HESABORA MARKET Payments</h3><button class="secondary" id="refreshMarketPaymentsButton" style="width:100%">REFRESH MARKET PAYMENTS</button><div id="pendingMarketPaymentsList"></div><div id="pendingMarketPaymentsMessage" class="message"></div></div>
+<div class="card"><h3>Add Existing HESABORA Admin</h3><p class="muted">The person must already have a HESABORA account. Enter their Supabase User ID.</p>
+<form id="addAdminForm"><label>User ID (UUID)</label><input id="newAdminUserId" required><label>Full Name</label><input id="newAdminName" required><label>Role</label><select id="newAdminRole"><option value="finance_admin">Finance Admin</option><option value="support_admin">Customer Support Admin</option><option value="verification_admin">Business Verification Admin</option><option value="market_admin">Market Admin</option><option value="marketing_admin">Marketing Admin</option></select><button class="primary">ADD ADMIN</button></form><div id="addAdminMessage" class="message"></div></div>
+<div class="card"><h3>Registered Admins</h3><button class="secondary" id="refreshAdminsButton" style="width:100%">REFRESH ADMIN LIST</button><div id="adminList"></div><div id="adminListMessage" class="message"></div></div>
+</div>
+<div id="regularAdminInfo" class="card hidden"><h3>Your Admin Access</h3><p class="muted">Your permissions are assigned by the HESABORA Super Admin.</p><div id="myResponsibilities"></div></div>
+<div class="card"><h3>Admin Activity</h3><div id="adminActivityList"></div></div>
+</div>
+
+<div id="voicePage" class="appPage hidden">
+<div class="page-title"><h2>Voice Assistant</h2><button class="secondary" onclick="openPage('dashboardPage')">← Back</button></div>
+<div class="card" style="text-align:center"><div style="font-size:55px">🎙️</div><h3>HESABORA Voice Assistant</h3><p class="muted">Speak in English or Kiswahili.</p><button class="primary" id="voiceButton">START SPEAKING</button><p id="voiceResult"></p></div>
+</div>
+
+</main>
+<nav class="nav">
+<button onclick="openPage('dashboardPage')"><span>🏠</span>Dashboard</button>
+<button onclick="openPage('customersPage')"><span>👥</span>Customers</button>
+<button class="mic" onclick="openPage('voicePage')">🎙️</button>
+<button onclick="openPage('suppliersPage')"><span>🏪</span>Suppliers</button>
+<button onclick="openPage('settingsPage')"><span>⚙️</span>Settings</button>
+</nav>
+<footer>HESABORA © 2026 • Your Business, Your Future.</footer>
+</section>
+
+<script>
+const SUPABASE_URL="https://ivdvfacwjygnrnnstbji.supabase.co";
+const SUPABASE_KEY="sb_publishable_GXaoW9fbDamZKxsWFEEQvw_bS71EhYU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null,currentBusiness=null,currentAdmin=null,registeredBusinesses=[];
+let reportDates={};
+
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id)?.classList.add("active");window.scrollTo(0,0);
+}
+function openPage(id){
+ document.querySelectorAll(".appPage").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(id)?.classList.remove("hidden");window.scrollTo(0,0);
+ if(!currentBusiness)return;
+ if(id==="recordPage"||id==="stockPage")loadProducts();
+ if(id==="salesPage")loadSalesSummary();
+ if(id==="debtsPage")loadDebts();
+ if(id==="expensesPage")loadExpenses();
+ if(id==="customersPage")loadCustomers();
+ if(id==="suppliersPage")loadSuppliers();
+ if(id==="buyPage")loadMarket();
+  if(id==="sellPage")refreshMarketAccess();
+ if(id==="dashboardPage")loadDashboardSummary();
+ if(id==="notificationsPage")loadNotifications();
+ if(id==="recycleBinPage")loadRecycleBin();
+}
+function normalizePhone(v){
+ let p=v.replace(/[\s\-()]/g,"");
+ if(/^0[17]\d{8}$/.test(p))p="+254"+p.substring(1);
+ else if(/^254[17]\d{8}$/.test(p))p="+"+p;
+ else if(/^[17]\d{8}$/.test(p))p="+254"+p;
+ if(!/^\+254[17]\d{8}$/.test(p))throw Error("Enter a valid Kenyan number, e.g. 0712345678.");
+ return p;
+}
+function internalEmail(phone){return phone.replace("+","")+"@login.hesabora.app";}
+function showMsg(id,msg,type="success"){
+ const e=document.getElementById(id);if(!e)return;
+ e.textContent=msg;e.className="message "+type;e.style.display="block";
+}
+function hideMsg(id){const e=document.getElementById(id);if(e)e.style.display="none";}
+function money(n){return "KSh "+Number(n||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function today(){return new Date().toISOString().slice(0,10);}
+function periodRange(period){
+ const end=new Date(),start=new Date();
+ if(period==="yesterday"){start.setDate(start.getDate()-1);end.setDate(end.getDate()-1);}
+ else if(period==="week")start.setDate(start.getDate()-6);
+ else if(period==="month")start.setDate(1);
+ else if(period==="year"){start.setMonth(0,1);}
+ return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
+}
+async function requireBusiness(){
+ if(!currentUser||!currentBusiness)throw Error("Please log in and register your business first.");
+}
+async function insertTransaction(values){
+ const {data,error}=await db.from("hesabora_transactions").insert({
+  business_id:currentBusiness.id,user_id:currentUser.id,...values
+ }).select().single();
+ if(error)throw error;return data;
+}
+async function loadProducts(){
+ if(!currentBusiness)return;
+ const {data,error}=await db.from("hesabora_products").select("id,product_name,category,quantity,buying_price,selling_price,low_stock_level").eq("business_id",currentBusiness.id).order("product_name");
+ if(error){showMsg("productMessage",error.message,"error");return;}
+ const products=data||[];
+ ["purchaseProduct"].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  const old=el.value;el.innerHTML='<option value="">Select product</option>';
+  products.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.product_name+" (Stock: "+p.quantity+")";el.appendChild(o);});
+  if(products.some(p=>p.id===old))el.value=old;
+ });
+ const box=document.getElementById("productList");if(!box)return;
+ box.innerHTML=products.length?"":"<p class='muted'>No products added yet.</p>";
+ products.forEach(p=>{
+  const div=document.createElement("div");div.className="item";
+  div.innerHTML="<strong>"+esc(p.product_name)+"</strong><div class='muted'>Category: "+esc(p.category||"—")+" | Quantity: "+esc(p.quantity)+" | Buying: "+money(p.buying_price)+" | Selling: "+money(p.selling_price)+"</div>";
+  if(Number(p.quantity)<=Number(p.low_stock_level))div.innerHTML+="<span class='status-pill status-pending'>LOW STOCK</span>";
+  box.appendChild(div);
+ });
+}
+document.getElementById("showLogin").onclick=e=>{e.preventDefault();registerBox.classList.add("hidden");loginBox.classList.remove("hidden");};
+document.getElementById("showRegister").onclick=e=>{e.preventDefault();loginBox.classList.add("hidden");registerBox.classList.remove("hidden");};
+
+document.getElementById("registerForm").onsubmit=async e=>{
+ e.preventDefault();const b=document.getElementById("registerButton");b.disabled=true;b.textContent="Creating account...";
+ try{
+  const name=fullName.value.trim(),phone=normalizePhone(registerPhone.value),pass=registerPassword.value;
+  if(pass.length<8)throw Error("Password must have at least 8 characters.");
+  if(pass!==confirmPassword.value)throw Error("Passwords do not match.");
+  const {data,error}=await db.auth.signUp({email:internalEmail(phone),password:pass,options:{data:{full_name:name,phone}}});
+  if(error)throw error;if(!data.session)throw Error("Registration needs an active session. Check Supabase email confirmation settings.");
+  currentUser=data.user;await loadBusiness();
+ }catch(err){showMsg("registerMessage",err.message,"error");}
+ finally{b.disabled=false;b.textContent="CREATE ACCOUNT";}
+};
+document.getElementById("loginForm").onsubmit=async e=>{
+ e.preventDefault();const b=document.getElementById("loginButton");b.disabled=true;b.textContent="Logging in...";
+ try{
+  const phone=normalizePhone(loginPhone.value);
+  const {data,error}=await db.auth.signInWithPassword({email:internalEmail(phone),password:loginPassword.value});
+  if(error)throw error;currentUser=data.user;await loadBusiness();
+ }catch(err){showMsg("loginMessage",err.message,"error");}
+ finally{b.disabled=false;b.textContent="LOGIN";}
+};
+
+async function loadBusiness(){
+ if(!currentUser){showScreen("authScreen");return;}
+ const {data:profile}=await db.from("profiles").select("full_name,phone").eq("id",currentUser.id).maybeSingle();
+ const {data:businesses,error}=await db.from("businesses").select("id,business_name,phone,currency,language,account_status").eq("owner_id",currentUser.id).limit(1);
+ if(error){showScreen("setupScreen");showMsg("businessMessage","We couldn't load your business: "+error.message,"error");return;}
+ if(businesses?.length){
+  currentBusiness=businesses[0];
+  if(["suspended","closed"].includes(currentBusiness.account_status)){
+   await db.auth.signOut();currentUser=null;currentBusiness=null;showScreen("authScreen");showMsg("loginMessage","This business account is currently suspended. Contact HESABORA support.","error");return;
+  }
+  await checkAdminAccess();showDashboard(profile);await loadMySubscription();
+ }else{showScreen("setupScreen");await checkAdminAccess();}
+}
+document.getElementById("businessForm").onsubmit=async e=>{
+ e.preventDefault();const b=document.getElementById("businessButton");b.disabled=true;b.textContent="Creating business...";
+ try{
+  const {data,error}=await db.from("businesses").insert({owner_id:currentUser.id,business_name:businessName.value.trim(),phone:normalizePhone(businessPhone.value),currency:"KES",language:businessLanguage.value}).select().single();
+  if(error)throw error;currentBusiness=data;await checkAdminAccess();showDashboard();await loadMySubscription();
+ }catch(err){showMsg("businessMessage",err.message,"error");}
+ finally{b.disabled=false;b.textContent="CREATE BUSINESS";}
+};
+async function checkAdminAccess(){
+ currentAdmin=null;adminAccessArea.classList.add("hidden");if(!currentUser)return;
+ const {data,error}=await db.from("platform_admins").select("id,user_id,full_name,role,responsibilities,permissions,is_active,status").eq("user_id",currentUser.id).maybeSingle();
+ if(error){console.warn(error.message);return;}
+ if(data&&data.is_active===true&&data.status==="active"){
+  currentAdmin=data;adminAccessArea.classList.remove("hidden");
+ }
+}
+function showDashboard(profile){
+ showScreen("appScreen");
+ businessHeading.textContent="Welcome Back! 👋 "+(currentBusiness?.business_name||"");
+ ownerHeading.textContent=(profile?.full_name||currentUser.user_metadata?.full_name||"")+" • "+(currentBusiness?.phone||"");
+ settingsBusiness.textContent="Business: "+(currentBusiness?.business_name||"");
+ settingsPhone.textContent="Phone: "+(currentBusiness?.phone||"");
+ openPage("dashboardPage");refreshNotificationCount();
+}
+function formatDate(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"});}
+function setSubscriptionStatus(status,expiry){
+ const clean=(status||"not subscribed").toLowerCase();subscriptionStatus.textContent=clean.toUpperCase();
+ subscriptionStatus.className="status-pill "+(clean==="active"?"status-active":clean==="pending"?"status-pending":clean==="rejected"?"status-rejected":"status-expired");
+ subscriptionExpiry.textContent=formatDate(expiry);
+}
+async function loadMySubscription(){
+ if(!currentUser||!currentBusiness)return;
+ subscriptionStatus.textContent="Checking...";
+ const {data,error}=await db.rpc("hesabora_my_subscription");
+ if(error){subscriptionStatus.textContent="Could not load";showMsg("subscriptionRefreshMessage",error.message,"error");return;}
+ let sub=Array.isArray(data)?data[0]:data;if(sub?.subscription)sub=sub.subscription;
+ if(!sub){setSubscriptionStatus("not subscribed",null);return;}
+ setSubscriptionStatus(sub.status||"expired",sub.expires_at);
+}
+document.getElementById("subscriptionPaymentForm").onsubmit=async e=>{
+ e.preventDefault();const b=subscriptionSubmitButton;b.disabled=true;b.textContent="Submitting...";
+ try{
+  const code=subscriptionMpesaCode.value.trim().toUpperCase(),phone=normalizePhone(subscriptionPhone.value);
+  if(code.length<6)throw Error("Enter a valid M-PESA transaction code.");
+  const {error}=await db.rpc("hesabora_submit_subscription_payment",{p_mpesa_code:code,p_phone_number:phone});
+  if(error)throw error;e.target.reset();showMsg("subscriptionPaymentMessage","Payment submitted. Await verification by HESABORA.");
+ }catch(err){showMsg("subscriptionPaymentMessage",err.message,"error");}
+ finally{b.disabled=false;b.textContent="SUBMIT PAYMENT FOR VERIFICATION";}
+};
+document.getElementById("refreshSubscriptionButton").onclick=async()=>{hideMsg("subscriptionRefreshMessage");await loadMySubscription();showMsg("subscriptionRefreshMessage","Subscription information refreshed.");};
+
+/* SALES */
+document.getElementById("saleForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  const productName=saleProductName.value.trim(),qty=Number(saleQuantity.value),price=Number(salePrice.value);
+  if(!productName||qty<=0||price<=0)throw Error("Enter a product name, valid quantity and selling price.");
+  const {data:products,error:productsError}=await db.from("hesabora_products")
+   .select("id,product_name,quantity").eq("business_id",currentBusiness.id);
+  if(productsError)throw productsError;
+  const normalizeName=v=>String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase();
+  const matched=(products||[]).find(p=>normalizeName(p.product_name)===normalizeName(productName));
+  let resultMessage="";
+  if(matched){
+   if(Number(matched.quantity)<qty)throw Error("Insufficient stock for "+matched.product_name+". Available: "+matched.quantity+"; requested: "+qty+".");
+   const {data,error}=await db.rpc("hesabora_record_sale",{
+    p_business_id:currentBusiness.id,p_product_id:matched.id,p_quantity:qty,p_selling_price:price,
+    p_customer_name:saleCustomer.value.trim()||null,p_payment_method:saleMethod.value,p_notes:saleNotes.value.trim()||null
+   });
+   if(error)throw error;
+   resultMessage="Sale saved and stock updated automatically. Transaction: "+data;
+  }else{
+   const total=Number((qty*price).toFixed(2));
+   const saved=await insertTransaction({
+    transaction_type:"sale",product_name:productName,description:productName+" × "+qty,
+    customer_name:saleCustomer.value.trim()||null,amount:total,quantity:qty,
+    payment_method:saleMethod.value,transaction_date:today(),notes:saleNotes.value.trim()||null
+   });
+   resultMessage="Sale saved. This product is not in Stock Management, so inventory was not changed. Transaction: "+saved.id;
+  }
+  e.target.reset();showMsg("saleMessage",resultMessage);
+  await loadProducts();await loadSalesSummary();await loadDashboardSummary();
+ }catch(err){showMsg("saleMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+
+/* PRODUCT CREATION */
+document.getElementById("productForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  const {error}=await db.from("hesabora_products").insert({
+   business_id:currentBusiness.id,product_name:productName.value.trim(),category:productCategory.value.trim()||null,
+   quantity:Number(productQuantity.value),buying_price:Number(productBuying.value),selling_price:Number(productSelling.value),
+   low_stock_level:Number(productLow.value||0)
+  });
+  if(error)throw error;e.target.reset();showMsg("productMessage","Product added successfully.");await loadProducts();
+ }catch(err){showMsg("productMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+
+/* STOCK PURCHASE */
+document.getElementById("purchaseForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  const {data,error}=await db.rpc("hesabora_record_stock_purchase",{
+   p_business_id:currentBusiness.id,p_product_id:purchaseProduct.value,p_quantity:Number(purchaseQuantity.value),
+   p_total_cost:Number(purchaseCost.value),p_supplier_name:purchaseSupplier.value.trim()||null,
+   p_payment_method:purchaseMethod.value,p_notes:purchaseNotes.value.trim()||null
+  });
+  if(error)throw error;e.target.reset();showMsg("purchaseMessage","Stock purchase saved. Transaction: "+data);
+  await loadProducts();await loadProfitReport();
+ }catch(err){showMsg("purchaseMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+
+/* DEBT RECORDING */
+document.getElementById("debtForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  const {data,error}=await insertTransaction({
+   transaction_type:"debt",description:debtProduct.value.trim(),customer_name:debtCustomer.value.trim(),
+   product_name:debtProduct.value.trim(),amount:Number(debtAmount.value),payment_method:"credit",
+   transaction_date:today(),notes:debtNotes.value.trim()||null
+  });
+  if(error)throw error;e.target.reset();showMsg("debtMessage","Debt recorded successfully.");
+  await loadDebts();
+ }catch(err){showMsg("debtMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+async function loadDebts(){
+ if(!currentBusiness)return;
+ const box=debtList;box.innerHTML="<p class='muted'>Loading debts...</p>";
+ const {data,error}=await db.from("hesabora_transactions").select("id,description,customer_name,amount,transaction_date,notes").eq("business_id",currentBusiness.id).eq("transaction_type","debt").is("deleted_at",null).order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data?.length){box.innerHTML="<p class='muted'>No debt records found.</p>";return;}
+ box.innerHTML="";
+ for(const d of data){
+  const {data:payments}=await db.from("hesabora_transactions").select("amount").eq("business_id",currentBusiness.id).eq("transaction_type","debt_payment").eq("related_transaction_id",d.id);
+  const paid=(payments||[]).reduce((s,p)=>s+Number(p.amount||0),0),balance=Math.max(0,Number(d.amount)-paid);
+  const div=document.createElement("div");div.className="business-card";
+  div.innerHTML="<strong>"+esc(d.customer_name)+"</strong><div class='business-details'>"+esc(d.description)+"<br>Original debt: "+money(d.amount)+"<br>Paid: "+money(paid)+"<br><strong>Balance: "+money(balance)+"</strong><br>"+formatDate(d.transaction_date)+"</div>";
+  if(balance>0){
+   const btn=document.createElement("button");btn.className="primary";btn.textContent="RECORD REPAYMENT";
+   btn.onclick=()=>recordDebtPayment(d.id,balance);div.appendChild(btn);
+  }
+  const del=document.createElement("button");del.className="danger";del.textContent="MOVE TO RECYCLE BIN";del.style.marginTop="8px";del.onclick=()=>moveTransactionToRecycleBin(d.id,del);div.appendChild(del);
+  box.appendChild(div);
+ }
+}
+async function recordDebtPayment(id,balance){
+ const amount=prompt("Enter repayment amount (KSh). Balance: "+money(balance));
+ if(amount===null)return;
+ const n=Number(amount);if(!Number.isFinite(n)||n<=0||n>balance){alert("Enter an amount greater than zero and not above the outstanding balance.");return;}
+ const method=prompt("Payment method: cash or mpesa","cash");if(!method)return;
+ try{
+  const {error}=await db.rpc("hesabora_record_debt_payment",{p_business_id:currentBusiness.id,p_debt_id:id,p_amount:n,p_payment_method:method.toLowerCase(),p_notes:null});
+  if(error)throw error;alert("Repayment saved.");await loadDebts();
+ }catch(err){alert("Could not save repayment: "+err.message);}
+}
+
+/* EXPENSES */
+document.getElementById("expenseForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  await insertTransaction({transaction_type:"expense",description:expenseType.value.trim(),amount:Number(expenseAmount.value),payment_method:expenseMethod.value,transaction_date:today(),notes:expenseNotes.value.trim()||null});
+  e.target.reset();showMsg("expenseMessage","Expense saved successfully.");await loadExpenses();await loadDashboardSummary();
+ }catch(err){showMsg("expenseMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+async function loadExpenses(){
+ if(!currentBusiness)return;
+ const box=expenseList;box.innerHTML="<p class='muted'>Loading expenses...</p>";
+ const {data,error}=await db.from("hesabora_transactions").select("id,description,amount,payment_method,transaction_date").eq("business_id",currentBusiness.id).eq("transaction_type","expense").is("deleted_at",null).order("created_at",{ascending:false}).limit(30);
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML=data?.length?"":"<p class='muted'>No expenses recorded.</p>";
+ (data||[]).forEach(x=>{const d=document.createElement("div");d.className="item";d.innerHTML="<strong>"+esc(x.description)+"</strong><div class='muted'>"+money(x.amount)+" • "+esc(x.payment_method)+" • "+formatDate(x.transaction_date)+"</div>";const del=document.createElement("button");del.className="danger";del.textContent="MOVE TO RECYCLE BIN";del.style.marginTop="8px";del.onclick=()=>moveTransactionToRecycleBin(x.id,del);d.appendChild(del);box.appendChild(d);});
+}
+
+/* FINANCIAL REPORTS */
+function reportPeriodDates(period){return periodRange(period);}
+async function fetchReport(period){
+ await requireBusiness();const dates=reportPeriodDates(period);
+ const {data,error}=await db.rpc("hesabora_get_financial_report",{p_business_id:currentBusiness.id,p_start_date:dates.start,p_end_date:dates.end});
+ if(error)throw error;return Array.isArray(data)?data[0]:data;
+}
+function reportHTML(r){
+ if(!r)return "<p class='muted'>No report data returned.</p>";
+ const countFields=new Set(["Number of Sales","Number of Expenses"]);
+ return [
+ ["Total Sales",r.total_sales],["Cost of Goods Sold",r.cost_of_goods_sold],["Gross Profit",r.gross_profit],
+ ["Expenses",r.total_expenses],["Net Profit",r.net_profit],["Stock Purchases",r.stock_purchases],
+ ["Credit Sales",r.credit_sales],["Debt Repayments",r.debt_repayments],["Outstanding Debt",r.outstanding_debt],
+ ["Number of Sales",r.sales_count],["Number of Expenses",r.expenses_count]
+ ].map(([k,v])=>{
+  const display=countFields.has(k)?esc(v??0):(v===null||v===undefined?"—":money(v));
+  return "<div class='item'>"+esc(k)+": <strong>"+display+"</strong></div>";
+ }).join("");
+}
+async function loadProductProfit(period){
+ const box=document.getElementById("productProfitList");
+ if(!box||!currentBusiness)return;
+ box.innerHTML="<p class='muted'>Calculating product profits...</p>";
+ try{
+  const dates=periodRange(period);
+  const endExclusive=new Date(dates.end+"T00:00:00");endExclusive.setDate(endExclusive.getDate()+1);
+  const {data,error}=await db.from("hesabora_transactions")
+   .select("id,product_name,description,quantity,unit_cost,amount,transaction_date")
+   .eq("business_id",currentBusiness.id).eq("transaction_type","sale").is("deleted_at",null)
+   .gte("transaction_date",dates.start+"T00:00:00")
+   .lt("transaction_date",endExclusive.toISOString());
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){box.innerHTML="<p class='muted'>No recorded product sales in this period.</p>";return;}
+  box.innerHTML="";
+  rows.forEach(x=>{
+   const qty=Number(x.quantity||0),total=Number(x.amount||0),costPerUnit=Number(x.unit_cost||0);
+   const revenue=total>0?total:0;
+   const cost=costPerUnit*qty;
+   const profit=revenue-cost;
+   const d=document.createElement("div");d.className="item";
+   d.innerHTML="<strong>"+esc(x.product_name||x.description||"Recorded sale")+"</strong><div class='muted'>Quantity: "+qty+"<br>Sales: "+money(revenue)+"<br>Buying cost: "+money(cost)+"<br><strong>Product profit: "+money(profit)+"</strong><br>"+formatDate(x.transaction_date)+"</div>";
+   box.appendChild(d);
+  });
+ }catch(err){box.textContent="Could not calculate product profits: "+err.message;}
+}
+async function loadProfitReport(){
+ profitReport.innerHTML="<p class='muted'>Generating report...</p>";
+ try{const r=await fetchReport(profitPeriod.value);profitReport.innerHTML=reportHTML(r);await loadProductProfit(profitPeriod.value);}
+ catch(err){profitReport.textContent="Could not generate report: "+err.message;}
+}
+async function loadGeneralReport(){
+ generalReport.innerHTML="<p class='muted'>Generating report...</p>";
+ try{const r=await fetchReport(reportPeriod.value);generalReport.innerHTML=reportHTML(r);}
+ catch(err){generalReport.textContent="Could not generate report: "+err.message;}
+}
+async function loadDashboardSummary(){
+ if(!currentBusiness)return;
+ try{
+  const r=await fetchReport("today");
+  dashboardSummary.innerHTML=reportHTML(r);
+ }catch(err){dashboardSummary.textContent="Could not load summary: "+err.message;}
+}
+async function loadSalesSummary(){
+ if(!currentBusiness)return;
+ const period=salesPeriod.value||"today",dates=periodRange(period);
+ const endExclusive=new Date(dates.end+"T00:00:00");endExclusive.setDate(endExclusive.getDate()+1);
+ let q=db.from("hesabora_transactions")
+  .select("id,amount,payment_method,description,product_name,quantity,unit_cost,customer_name,transaction_date")
+  .eq("business_id",currentBusiness.id).eq("transaction_type","sale").is("deleted_at",null)
+  .gte("transaction_date",dates.start+"T00:00:00").lt("transaction_date",endExclusive.toISOString());
+ const {data,error}=await q.order("created_at",{ascending:false});
+ if(error){salesList.textContent=error.message;return;}
+ let cash=0,mpesa=0;
+ (data||[]).forEach(x=>{
+  const method=String(x.payment_method||"").toLowerCase().replace(/[ _-]/g,"");
+  if(method==="mpesa"||method==="m-pesa")mpesa+=Number(x.amount||0);else cash+=Number(x.amount||0);
+ });
+ cashSales.textContent=money(cash);mpesaSales.textContent=money(mpesa);totalSales.textContent=money(cash+mpesa);
+ salesList.innerHTML=data?.length?"<h3 style='margin-top:20px'>Transactions ("+data.length+")</h3>":"<p class='muted'>No sales in this period.</p>";
+ (data||[]).forEach(x=>{
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML="<strong>"+money(x.amount)+"</strong><div class='muted'>"+esc(x.product_name||x.description||"Sale")+" • Qty: "+esc(x.quantity??"—")+" • "+esc(x.payment_method||"—")+" • "+formatDate(x.transaction_date)+"</div>";
+  const del=document.createElement("button");del.className="danger";del.textContent="MOVE TO RECYCLE BIN";del.style.marginTop="8px";del.onclick=()=>moveTransactionToRecycleBin(x.id,del);d.appendChild(del);
+  salesList.appendChild(d);
+ });
+}
+salesPeriod.onchange=loadSalesSummary;
+
+/* CUSTOMERS */
+document.getElementById("customerForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  const {error}=await db.from("hesabora_customers").insert({business_id:currentBusiness.id,full_name:customerName.value.trim(),phone:customerPhone.value.trim()||null,location:customerLocation.value.trim()||null,notes:customerNotes.value.trim()||null});
+  if(error)throw error;e.target.reset();showMsg("customerMessage","Customer saved.");await loadCustomers();
+ }catch(err){showMsg("customerMessage",err.message,"error");}finally{b.disabled=false;}
+};
+async function loadCustomers(){
+ const {data,error}=await db.from("hesabora_customers").select("full_name,phone,location,notes,created_at").eq("business_id",currentBusiness.id).order("created_at",{ascending:false});
+ if(error){customerList.textContent=error.message;return;}
+ customerList.innerHTML=data?.length?"":"<p class='muted'>No customers saved.</p>";
+ (data||[]).forEach(x=>{const d=document.createElement("div");d.className="item";d.innerHTML="<strong>"+esc(x.full_name)+"</strong><div class='muted'>"+esc(x.phone||"No phone")+" • "+esc(x.location||"No location")+"</div>";customerList.appendChild(d);});
+}
+
+/* SUPPLIERS */
+document.getElementById("supplierForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  const {error}=await db.from("hesabora_suppliers").insert({business_id:currentBusiness.id,supplier_name:supplierName.value.trim(),phone:supplierPhone.value.trim()||null,location:supplierLocation.value.trim()||null,notes:supplierNotes.value.trim()||null});
+  if(error)throw error;e.target.reset();showMsg("supplierMessage","Supplier saved.");await loadSuppliers();
+ }catch(err){showMsg("supplierMessage",err.message,"error");}finally{b.disabled=false;}
+};
+async function loadSuppliers(){
+ const {data,error}=await db.from("hesabora_suppliers").select("supplier_name,phone,location,notes,created_at").eq("business_id",currentBusiness.id).order("created_at",{ascending:false});
+ if(error){supplierList.textContent=error.message;return;}
+ supplierList.innerHTML=data?.length?"":"<p class='muted'>No suppliers saved.</p>";
+ (data||[]).forEach(x=>{const d=document.createElement("div");d.className="item";d.innerHTML="<strong>"+esc(x.supplier_name)+"</strong><div class='muted'>"+esc(x.phone||"No phone")+" • "+esc(x.location||"No location")+"</div>";supplierList.appendChild(d);});
+}
+
+/* MARKET ACCESS AND LISTINGS */
+const MARKET_PACKAGES={
+ MARKET_10_DAYS:{days:10,amount:80},MARKET_20_DAYS:{days:20,amount:160},
+ MARKET_30_DAYS:{days:30,amount:260},MARKET_YEARLY:{days:365,amount:1700}
+};
+async function hasMarketAccess(){
+ const {data,error}=await db.rpc("hesabora_can_sell_on_market",{check_business_id:currentBusiness.id});
+ if(error)throw error;
+ return data===true||data?.allowed===true||data?.can_sell===true;
+}
+async function refreshMarketAccess(){
+ if(!currentBusiness)return false;
+ const fields=document.getElementById("marketPaymentFields");
+ try{
+  const allowed=await hasMarketAccess();
+  fields.classList.toggle("hidden",allowed);
+  showMsg("marketAccessStatus",allowed?"Your account has active unlimited Market selling access.":"Choose a Market package and submit your M-PESA receipt. Listings publish after approval.",allowed?"success":"error");
+  return allowed;
+ }catch(err){fields.classList.remove("hidden");showMsg("marketAccessStatus","Could not verify Market access: "+err.message,"error");return false;}
+}
+document.getElementById("marketForm").onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  await requireBusiness();
+  const product={
+   business_id:currentBusiness.id,product_name:marketProduct.value.trim(),description:marketDescription.value.trim()||null,
+   price:Number(marketPrice.value),quantity:Number(marketQuantity.value),contact_phone:normalizePhone(marketPhone.value)
+  };
+  if(!product.product_name)throw Error("Enter the product name.");
+  if(!(product.price>0))throw Error("Enter a valid product price.");
+  if(!(product.quantity>0))throw Error("Enter a valid quantity.");
+  const allowed=await hasMarketAccess();
+  if(!allowed){
+   const code=marketPackage.value,pack=MARKET_PACKAGES[code];
+   if(!pack)throw Error("Choose a valid Market package.");
+   const phone=normalizePhone(marketPaymentPhone.value),receipt=marketReceipt.value.trim().toUpperCase();
+   if(!phone)throw Error("Enter the M-PESA phone number used to pay.");
+   if(receipt.length<6)throw Error("Enter a valid M-PESA transaction code.");
+   const {data:listing,error:listingError}=await db.from("hesabora_market_listings")
+    .insert({...product,status:"inactive"}).select("id").single();
+   if(listingError)throw listingError;
+   const {data:payment,error:paymentError}=await db.rpc("hesabora_submit_market_payment",{
+    p_business_id:currentBusiness.id,p_package_code:code,p_phone_number:phone,
+    p_mpesa_receipt_number:receipt,p_listing_id:listing.id
+   });
+   if(paymentError){
+    showMsg("marketMessage","Your listing has been saved privately, but payment submission failed: "+paymentError.message+" You can retry without making the listing public.","error");
+    return;
+   }
+   e.target.reset();
+   showMsg("marketMessage","Your listing is saved privately. M-PESA payment of KSh "+money(pack.amount)+" is pending verification. It will appear in the Market after Super Admin approval.");
+   return;
+  }
+  const {error}=await db.from("hesabora_market_listings").insert({...product,status:"active"});
+  if(error)throw error;
+  e.target.reset();showMsg("marketMessage","Your product listing has been published.");await loadMarket();
+ }catch(err){showMsg("marketMessage",err.message,"error");}
+ finally{b.disabled=false;}
+};
+async function loadMarket(){
+ const box=marketList;box.innerHTML="<p class='muted'>Loading listings...</p>";
+ let q=db.from("hesabora_market_listings").select("product_name,description,price,quantity,contact_phone,status,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await q;
+ if(error){box.textContent="Could not load market: "+error.message;return;}
+ const term=(marketSearch.value||"").toLowerCase();
+ const items=(data||[]).filter(x=>x.product_name.toLowerCase().includes(term)||String(x.description||"").toLowerCase().includes(term));
+ box.innerHTML=items.length?"":"<p class='muted'>No active listings found.</p>";
+ items.forEach(x=>{
+  const d=document.createElement("div");d.className="business-card";
+  d.innerHTML="<strong>"+esc(x.product_name)+"</strong><div class='business-details'>"+esc(x.description||"")+"<br>Price: "+money(x.price)+"<br>Available: "+esc(x.quantity)+"<br>Seller contact: "+esc(x.contact_phone)+"</div>";
+  const a=document.createElement("a");a.href="tel:"+x.contact_phone;a.textContent="CONTACT SELLER";a.className="primary";a.style.display="block";a.style.textAlign="center";a.style.textDecoration="none";d.appendChild(a);box.appendChild(d);
+ });
+}
+marketSearch.oninput=()=>{clearTimeout(window.marketTimer);window.marketTimer=setTimeout(loadMarket,350);};
+
+/* ADMIN PORTAL */
+document.getElementById("openAdminButton").onclick=async()=>{
+ if(!currentAdmin||currentAdmin.is_active!==true||currentAdmin.status!=="active"){alert("You are not authorised to access Admin Portal.");return;}
+ adminIdentity.textContent="Signed in as: "+(currentAdmin.full_name||currentUser.id);
+ adminRoleBadge.textContent=currentAdmin.role.replaceAll("_"," ").toUpperCase();
+ const isSuper=currentAdmin.role==="super_admin";
+ superAdminTools.classList.toggle("hidden",!isSuper);regularAdminInfo.classList.toggle("hidden",isSuper);
+ myResponsibilities.textContent=JSON.stringify(currentAdmin.permissions||currentAdmin.responsibilities||{});
+ openPage("adminPortalPage");await loadAdminActivity();
+ if(isSuper){await loadRegisteredBusinesses();await loadAdminList();await loadPendingSubscriptionPayments();await loadPendingMarketPayments();}
+};
+async function loadRegisteredBusinesses(){
+ businessList.innerHTML="<p class='muted'>Loading registered businesses...</p>";
+ if(currentAdmin?.role!=="super_admin")return;
+ const {data,error}=await db.rpc("hesabora_admin_business_list");
+ if(error){businessList.textContent=error.message;return;}
+ registeredBusinesses=Array.isArray(data)?data:(data?.businesses||[]);renderRegisteredBusinesses();
+}
+function renderRegisteredBusinesses(){
+ const term=(businessSearch.value||"").toLowerCase();
+ const filtered=registeredBusinesses.filter(b=>[b.business_name,b.business_phone,b.owner_name,b.owner_phone,b.business_id].some(v=>String(v||"").toLowerCase().includes(term)));
+ businessList.innerHTML=filtered.length?"":"<p class='muted'>No matching businesses found.</p>";
+ filtered.forEach(b=>{
+  const d=document.createElement("div");d.className="business-card";
+  const status=(b.account_status||"unknown").toLowerCase();
+  d.innerHTML="<div class='business-name'>"+esc(b.business_name||"Unnamed business")+"</div><span class='status-pill'>"+esc(status.toUpperCase())+"</span><div class='business-details'>Owner: "+esc(b.owner_name||"—")+"<br>Owner phone: "+esc(b.owner_phone||"—")+"<br>Business phone: "+esc(b.business_phone||"—")+"<br>Subscription: "+esc(b.subscription_status||"—")+"<br>Expiry: "+formatDate(b.expires_at)+"<br>Business ID: "+esc(b.business_id)+"</div>";
+  const btn=document.createElement("button");btn.className=status==="active"?"danger":"secondary";btn.textContent=status==="active"?"DEACTIVATE":"REACTIVATE";btn.style.marginTop="10px";
+  btn.onclick=()=>changeBusinessStatus(b,status==="active"?"suspended":"active",btn);d.appendChild(btn);businessList.appendChild(d);
+ });
+}
+async function changeBusinessStatus(b,newStatus,button){
+ if(!confirm("Are you sure you want to "+newStatus+" "+b.business_name+"?"))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc("hesabora_set_business_status",{p_business_id:b.business_id,p_new_status:newStatus});
+ if(error||data?.success===false){showMsg("businessListMessage",error?.message||"Update failed.","error");button.disabled=false;return;}
+ showMsg("businessListMessage","Business status updated.");await loadRegisteredBusinesses();await loadAdminActivity();
+}
+businessSearch.oninput=renderRegisteredBusinesses;
+refreshBusinessesButton.onclick=loadRegisteredBusinesses;
+
+async function loadPendingSubscriptionPayments(){
+ pendingPaymentsList.innerHTML="<p class='muted'>Loading payments...</p>";
+ const {data,error}=await db.rpc("hesabora_pending_payments");
+ if(error){pendingPaymentsList.textContent=error.message;return;}
+ const rows=Array.isArray(data)?data:(data?.payments||[]);
+ if(!rows.length){pendingPaymentsList.innerHTML="<p class='muted'>No pending payments.</p>";return;}
+ pendingPaymentsList.innerHTML="";
+ rows.forEach(p=>{
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML="<strong>"+esc(p.business_name||"Business payment")+"</strong><div class='muted'>Amount: "+money(p.amount_kes||300)+"<br>M-PESA: "+esc(p.mpesa_code||"—")+"<br>Phone: "+esc(p.payment_phone||p.phone_number||"—")+"<br>Submitted: "+(p.created_at?new Date(p.created_at).toLocaleString():"—")+"</div>";
+  const row=document.createElement("div");row.className="row";
+  ["approve","reject"].forEach(decision=>{const btn=document.createElement("button");btn.className=decision==="approve"?"primary":"danger";btn.textContent=decision.toUpperCase();btn.onclick=()=>reviewSubscriptionPayment(p.id,decision,btn);row.appendChild(btn);});
+  d.appendChild(row);pendingPaymentsList.appendChild(d);
+ });
+}
+async function reviewSubscriptionPayment(id,decision,button){
+ if(!confirm(decision==="approve"?"Approve payment and activate subscription?":"Reject this payment?"))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc("hesabora_review_subscription_payment",{p_payment_id:id,p_decision:decision});
+ if(error||data?.success===false){showMsg("pendingPaymentsMessage",error?.message||"Payment review failed.","error");button.disabled=false;return;}
+ showMsg("pendingPaymentsMessage","Payment "+decision+"d successfully.");await loadPendingSubscriptionPayments();await loadAdminActivity();
+}
+refreshPaymentsButton.onclick=loadPendingSubscriptionPayments;
+
+async function loadPendingMarketPayments(){
+ const box=document.getElementById("pendingMarketPaymentsList");
+ box.innerHTML="<p class='muted'>Loading Market payments...</p>";
+ const {data,error}=await db.from("hesabora_market_payments")
+  .select("id,business_id,package_code,duration_days,amount,phone_number,mpesa_receipt_number,status,created_at")
+  .eq("status","pending").order("created_at",{ascending:true});
+ if(error){box.textContent=error.message;return;}
+ const rows=data||[];
+ if(!rows.length){box.innerHTML="<p class='muted'>No pending Market payments.</p>";return;}
+ const ids=[...new Set(rows.map(x=>x.business_id).filter(Boolean))];
+ let names={};
+ if(ids.length){
+  const result=await db.from("businesses").select("id,business_name").in("id",ids);
+  if(!result.error)(result.data||[]).forEach(x=>names[x.id]=x.business_name);
+ }
+ box.innerHTML="";
+ rows.forEach(p=>{
+  const d=document.createElement("div");d.className="business-card";
+  const pkg=String(p.package_code||"").replaceAll("_"," ");
+  d.innerHTML="<strong>"+esc(names[p.business_id]||"Business seller")+"</strong><div class='business-details'>Package: "+esc(pkg)+"<br>Duration: "+esc(p.duration_days||"—")+" days<br>Amount: "+money(p.amount)+"<br>M-PESA phone: "+esc(p.phone_number||"—")+"<br>Receipt: <strong>"+esc(p.mpesa_receipt_number||"—")+"</strong><br>Submitted: "+(p.created_at?new Date(p.created_at).toLocaleString():"—")+"</div>";
+  const row=document.createElement("div");row.className="row";
+  ["approve","reject"].forEach(decision=>{
+   const btn=document.createElement("button");btn.className=decision==="approve"?"primary":"danger";btn.textContent=decision.toUpperCase();
+   btn.onclick=()=>reviewMarketPayment(p.id,decision,btn);row.appendChild(btn);
+  });
+  d.appendChild(row);box.appendChild(d);
+ });
+}
+async function reviewMarketPayment(id,decision,button){
+ if(!confirm(decision==="approve"?"Approve this Market payment and activate unlimited listings?":"Reject this Market payment?"))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc("hesabora_review_market_payment",{p_payment_id:id,p_decision:decision});
+ if(error||data?.success===false){
+  showMsg("pendingMarketPaymentsMessage",error?.message||data?.message||"Market payment review failed.","error");button.disabled=false;return;
+ }
+ showMsg("pendingMarketPaymentsMessage","Market payment "+decision+"d successfully.");
+ await loadPendingMarketPayments();await loadAdminActivity();
+}
+document.getElementById("refreshMarketPaymentsButton").onclick=loadPendingMarketPayments;
+
+async function loadAdminList(){
+ adminList.innerHTML="<p class='muted'>Loading admins...</p>";
+ const {data,error}=await db.rpc("hesabora_admin_list");
+ if(error){adminList.textContent=error.message;return;}
+ const rows=Array.isArray(data)?data:(data?.admins||[]);
+ if(!rows.length){adminList.innerHTML="<p class='muted'>No admins found.</p>";return;}
+ adminList.innerHTML="";
+ rows.forEach(a=>{
+  const d=document.createElement("div");d.className="item";
+  const active=a.is_active===true&&a.status==="active";
+  d.innerHTML="<strong>"+esc(a.full_name||"Unnamed admin")+"</strong><div class='muted'>"+esc(a.role)+" • "+(active?"Active":"Inactive")+"</div><div class='muted'>"+esc(a.user_id)+"</div>";
+  if(a.role!=="super_admin"){
+   const btn=document.createElement("button");btn.className=active?"danger":"secondary";btn.textContent=active?"SUSPEND ADMIN":"ACTIVATE ADMIN";btn.style.marginTop="9px";
+   btn.onclick=()=>toggleAdmin(a,active);d.appendChild(btn);
+  }
+  adminList.appendChild(d);
+ });
+}
+async function toggleAdmin(admin,isActive){
+ if(!confirm((isActive?"Suspend":"Activate")+" this admin?"))return;
+ const {error}=await db.rpc("hesabora_update_admin_status",{p_admin_id:admin.id,p_new_status:isActive?"suspended":"active"});
+ if(error){showMsg("adminListMessage",error.message,"error");return;}
+ showMsg("adminListMessage","Admin status updated.");await loadAdminList();await loadAdminActivity();
+}
+refreshAdminsButton.onclick=loadAdminList;
+
+document.getElementById("addAdminForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(currentAdmin?.role!=="super_admin"){showMsg("addAdminMessage","Super Admin access required.","error");return;}
+ const userId=newAdminUserId.value.trim(),name=newAdminName.value.trim(),role=newAdminRole.value;
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){showMsg("addAdminMessage","Enter a valid Supabase User ID.","error");return;}
+ if(userId===currentUser.id){showMsg("addAdminMessage","You are already the Super Admin.","error");return;}
+ const {data,error}=await db.rpc("hesabora_add_admin",{p_user_id:userId,p_full_name:name,p_role:role});
+ if(error){showMsg("addAdminMessage",error.message,"error");return;}
+ e.target.reset();showMsg("addAdminMessage","Admin added successfully.");await loadAdminList();await loadAdminActivity();
+};
+async function loadAdminActivity(){
+ adminActivityList.innerHTML="<p class='muted'>Loading activity...</p>";
+ const {data,error}=await db.rpc("hesabora_admin_management_overview");
+ if(error){adminActivityList.textContent="Activity unavailable: "+error.message;return;}
+ const logs=data?.activities||data?.recent_activities||data?.activity_logs||[];
+ if(!logs.length){adminActivityList.innerHTML="<p class='muted'>No admin activity available.</p>";return;}
+ adminActivityList.innerHTML="";
+ logs.slice(0,30).forEach(log=>{const d=document.createElement("div");d.className="item";d.innerHTML="<strong>"+esc(String(log.action||"Activity").replaceAll("_"," "))+"</strong><div class='muted'>"+formatDate(log.created_at)+"</div>";adminActivityList.appendChild(d);});
+}
+
+/* IN-APP NOTIFICATIONS */
+async function refreshNotificationCount(){
+ if(!currentUser)return;
+ const {count,error}=await db.from("hesabora_notifications").select("id",{count:"exact",head:true})
+  .eq("recipient_user_id",currentUser.id).eq("is_read",false);
+ if(error){console.warn("Notification count:",error.message);return;}
+ notificationButton.innerHTML="🔔"+(count?'<span class="unread-dot">'+(count>99?"99+":count)+'</span>':"");
+}
+async function loadNotifications(){
+ const box=document.getElementById("notificationList");if(!box||!currentUser)return;
+ box.innerHTML="<p class='muted'>Loading notifications...</p>";
+ const {data,error}=await db.from("hesabora_notifications")
+  .select("id,notification_type,title,message,payment_id,is_read,created_at")
+  .eq("recipient_user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){box.textContent="Could not load notifications: "+error.message;return;}
+ if(!data?.length){box.innerHTML="<p class='muted'>You have no notifications yet.</p>";await refreshNotificationCount();return;}
+ box.innerHTML="";
+ data.forEach(n=>{
+  const item=document.createElement("div");item.className="item";
+  item.innerHTML="<strong>"+esc(n.title||"HESABORA update")+"</strong>"+(!n.is_read?" <span class='status-pill status-pending'>NEW</span>":"")+
+   "<div class='business-details'>"+esc(n.message||"")+"</div><div class='muted'>"+(n.created_at?new Date(n.created_at).toLocaleString():"")+"</div>";
+  if(!n.is_read){
+   const btn=document.createElement("button");btn.className="secondary";btn.textContent="MARK AS READ";btn.style.marginTop="8px";
+   btn.onclick=async()=>{btn.disabled=true;const {error:updateError}=await db.from("hesabora_notifications").update({is_read:true}).eq("id",n.id).eq("recipient_user_id",currentUser.id);if(updateError){alert(updateError.message);btn.disabled=false;return;}await loadNotifications();};
+   item.appendChild(btn);
+  }
+  box.appendChild(item);
+ });
+ await refreshNotificationCount();
+}
+
+/* TRANSACTION RECYCLE BIN */
+async function moveTransactionToRecycleBin(id,button){
+ if(!confirm("Move this transaction to the Recycle Bin?"))return;
+ button.disabled=true;
+ try{
+  const {data,error}=await db.rpc("hesabora_soft_delete_transaction",{p_transaction_id:id});
+  if(error)throw error;if(data?.success===false)throw Error(data.message||"Could not delete transaction.");
+  await loadSalesSummary();await loadExpenses();await loadDebts();await loadDashboardSummary();
+ }catch(err){alert("Could not move transaction: "+err.message);button.disabled=false;}
+}
+async function loadRecycleBin(){
+ const box=document.getElementById("recycleBinList");if(!box||!currentBusiness)return;
+ box.innerHTML="<p class='muted'>Loading deleted transactions...</p>";
+ const {data,error}=await db.from("hesabora_transactions")
+  .select("id,transaction_type,product_name,description,customer_name,amount,transaction_date,deleted_at")
+  .eq("business_id",currentBusiness.id).not("deleted_at","is",null)
+  .order("deleted_at",{ascending:false});
+ if(error){box.textContent="Could not load Recycle Bin: "+error.message;return;}
+ if(!data?.length){box.innerHTML="<p class='muted'>Recycle Bin is empty.</p>";return;}
+ box.innerHTML="";
+ data.forEach(t=>{
+  const item=document.createElement("div");item.className="business-card";
+  item.innerHTML="<strong>"+esc(t.product_name||t.description||t.transaction_type||"Transaction")+"</strong><div class='business-details'>Type: "+esc(t.transaction_type)+"<br>Amount: "+money(t.amount)+"<br>Deleted: "+formatDate(t.deleted_at)+"</div>";
+  const row=document.createElement("div");row.className="row";
+  const restore=document.createElement("button");restore.className="secondary";restore.textContent="RESTORE";
+  restore.onclick=async()=>{restore.disabled=true;try{const {data,error}=await db.rpc("hesabora_restore_transaction",{p_transaction_id:t.id});if(error)throw error;if(data?.success===false)throw Error(data.message||"Restore failed.");await loadRecycleBin();await loadDashboardSummary();}catch(err){alert(err.message);restore.disabled=false;}};
+  row.appendChild(restore);
+  if(currentAdmin?.role==="super_admin"){
+   const remove=document.createElement("button");remove.className="danger";remove.textContent="PERMANENT DELETE";
+   remove.onclick=async()=>{if(!confirm("Permanently delete this transaction? This cannot be undone."))return;remove.disabled=true;try{const {data,error}=await db.rpc("hesabora_permanently_delete_transaction",{p_transaction_id:t.id});if(error)throw error;if(data?.success===false)throw Error(data.message||"Permanent delete failed.");await loadRecycleBin();}catch(err){alert(err.message);remove.disabled=false;}};
+   row.appendChild(remove);
+  }
+  item.appendChild(row);box.appendChild(item);
+ });
+}
+
+/* LOGOUT */
+document.getElementById("logoutButton").onclick=async()=>{
+ await db.auth.signOut();currentUser=null;currentBusiness=null;currentAdmin=null;registeredBusinesses=[];
+ showScreen("authScreen");registerBox.classList.remove("hidden");loginBox.classList.add("hidden");
+};
+notificationButton.onclick=()=>openPage("notificationsPage");
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".filter").forEach(x=>x.style.background="#eaf1fb");b.style.background="#c8dcf5";
+ loadDashboardSummary();
+});
+voiceButton.onclick=()=>{
+ const result=voiceResult,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){result.textContent="Voice recognition is not supported by this browser.";return;}
+ const recognition=new SR();recognition.lang="sw-KE";
+ recognition.onresult=e=>{result.textContent="You said: "+e.results[0][0].transcript;};
+ recognition.onerror=()=>{result.textContent="Could not recognise speech. Please try again.";};recognition.start();
+};
+
+setInterval(()=>{if(currentUser)refreshNotificationCount();},60000);
+
+/* STARTUP */
+(async()=>{
+ try{
+  showScreen("authScreen");
+  const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+  if(session){currentUser=session.user;await loadBusiness();await refreshNotificationCount();}
+ }catch(err){console.error("HESABORA startup:",err);showScreen("authScreen");}
+})();
+</script>
+</body>
+ </html>
